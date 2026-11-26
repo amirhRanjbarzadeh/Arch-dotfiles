@@ -127,6 +127,8 @@ python3 -I "$here/quickshell/.config/quickshell/scripts/sync-app-theme.py"
 # Dark GTK theme, and the dark preference Firefox, libadwaita and the portal read.
 gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark || true
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
+gsettings set org.gnome.desktop.interface cursor-theme breeze_cursors || true
+gsettings set org.gnome.desktop.interface cursor-size 24 || true
 
 # ==========================================
 # LOGIN SCREEN (optional)
