@@ -17,6 +17,23 @@ Scope {
     // Never go fully black from the slider.
     readonly property real minimum: 0.01
 
+    // True for a moment after idle dimming asks for it (`qs ipc call brightness quiet`),
+    // so its changes don't pop the brightness OSD.
+    readonly property bool quiet: quietTimer.running
+
+    Timer {
+        id: quietTimer
+        interval: 1500
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function quiet(): void {
+            quietTimer.restart();
+        }
+    }
+
     function setBrightness(value) {
         if (!available)
             return;

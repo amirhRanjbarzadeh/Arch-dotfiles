@@ -207,6 +207,31 @@ Rectangle {
         loadWallpaperColors();
         introAnim.start();
         input.forceActiveFocus();
+        focusRetry.start();
+    }
+
+    // The theme loads before the greeter window is shown and activated (X11,
+    // no window manager), so the focus taken above can be lost and typing then
+    // needs a click first. Activate the window and take focus again once it's
+    // active, retrying briefly in case activation arrives late.
+    readonly property bool windowActive: Window.active
+    onWindowActiveChanged: {
+        if (windowActive)
+            input.forceActiveFocus();
+    }
+
+    Timer {
+        id: focusRetry
+        interval: 150
+        repeat: true
+        property int tries: 0
+        onTriggered: {
+            if (root.Window.window && !root.Window.active)
+                root.Window.window.requestActivate();
+            input.forceActiveFocus();
+            if (++tries >= 20 || (root.Window.active && input.activeFocus))
+                stop();
+        }
     }
 
     // ==========================================

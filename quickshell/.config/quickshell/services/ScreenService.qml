@@ -170,17 +170,34 @@ Scope {
                 | if $int == "" or $ext == null then "" else "\\($int) \\($ext.name) \\($ext.mirrorOf)" end'`]);
     }
 
-    // Mirror at the panel's 1080p so both show the same picture; extend with the
-    // same rule as hypr/monitors.lua. (The Lua config has no `hyprctl keyword`; eval it.)
+    // Mirror at the external monitor's own preferred mode: Hyprland letterboxes the
+    // panel into it. Forcing the panel's 1080p fails on monitors that can't drive it
+    // (the 1440x900 LG), and Hyprland then retries the modeset every frame.
+    // Extend with the same rule as hypr/monitors.lua, then hand workspaces 5-8 (bound
+    // to the external monitor there) back to it, since mirroring moved them to the panel.
+    // Rules merge into the output's previous one, so fields left out keep their old
+    // value: hence the explicit `mirror = ""` and `disabled = false`.
+    // Hyprland doesn't re-advertise the output to clients when a mirror ends, so
+    // hyprpaper and the bar never see it come back. Disabling it first makes the
+    // re-enable announce it as a new output.
+    // (The Lua config has no `hyprctl keyword`; eval it.)
     function toggleMirror(announce) {
         if (!canMirror)
             return;
-        const rule = mirrored
-            ? `hl.monitor({ output = "${externalMonitor}", mode = "preferred", position = "auto-up", scale = "auto" })`
-            : `hl.monitor({ output = "${externalMonitor}", mode = "1920x1080@60hz", position = "auto", scale = "1", mirror = "${internalMonitor}" })`;
         if (announce)
             notify(mirrored ? "Extending display" : "Mirroring display", externalMonitor, "video-display");
-        mirrorProc.exec(["hyprctl", "eval", rule]);
+        if (mirrored)
+            mirrorProc.exec(["sh", "-c", `
+                hyprctl eval 'hl.monitor({ output = "'"$1"'", disabled = true })'
+                sleep 0.5
+                hyprctl eval 'hl.monitor({ output = "'"$1"'", mode = "preferred", position = "auto-up", scale = "auto", mirror = "", disabled = false })'
+                sleep 0.5
+                for ws in $(hyprctl workspaces -j | jq '.[] | select(.id >= 5 and .id <= 8) | .id'); do
+                    hyprctl dispatch 'hl.dsp.workspace.move({ workspace = "'"$ws"'", monitor = "'"$1"'" })'
+                done`, "sh", externalMonitor]);
+        else
+            mirrorProc.exec(["hyprctl", "eval",
+                `hl.monitor({ output = "${externalMonitor}", mode = "preferred", position = "auto", scale = "1", mirror = "${internalMonitor}", disabled = false })`]);
     }
 
     Process {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import "../styles"
 
 // Round power button that only fires after being held, so a click that just
@@ -26,18 +27,47 @@ Item {
         border.width: 1
         border.color: mouse.containsMouse ? root.tint : Theme.border
         scale: mouse.pressed ? 0.92 : mouse.containsMouse ? 1.06 : 1
-        clip: true
 
-        Behavior on border.color { ColorAnimation { duration: 140 } }
-        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: 140
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: 160
+                easing.type: Easing.OutBack
+            }
+        }
 
-        // Fill rises from the bottom while held.
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: parent.height * root.progress
-            color: root.tint
+        // Fill rises from the bottom while held, shaped as the part of the
+        // circle below the fill line (clip would only cut it to a square).
+        Shape {
+            id: fillShape
+
+            readonly property real r: width / 2
+            // Angle where the fill line meets the circle, 90° (bottom, empty)
+            // to -90° (top, full); the arc runs from there through the bottom.
+            readonly property real edge: Math.asin(Math.max(-1, Math.min(1, 1 - 2 * root.progress))) * 180 / Math.PI
+
+            anchors.fill: parent
+            visible: root.progress > 0
             opacity: 0.9
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: root.tint
+
+                PathAngleArc {
+                    centerX: fillShape.r
+                    centerY: fillShape.r
+                    radiusX: fillShape.r
+                    radiusY: fillShape.r
+                    startAngle: fillShape.edge
+                    sweepAngle: 180 - 2 * fillShape.edge
+                }
+            }
         }
 
         Text {
@@ -46,7 +76,11 @@ Item {
             color: root.progress > 0.5 ? Theme.accentText : root.tint
             font.pixelSize: 18
 
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 120
+                }
+            }
         }
     }
 
@@ -63,8 +97,17 @@ Item {
         border.color: Theme.border
         opacity: mouse.containsMouse ? 1 : 0
 
-        Behavior on opacity { NumberAnimation { duration: 140 } }
-        Behavior on anchors.bottomMargin { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 140
+            }
+        }
+        Behavior on anchors.bottomMargin {
+            NumberAnimation {
+                duration: 180
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Text {
             id: labelText

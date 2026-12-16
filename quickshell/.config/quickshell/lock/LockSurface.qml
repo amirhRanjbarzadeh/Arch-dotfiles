@@ -24,7 +24,12 @@ Item {
     // Eases in and out of the idle state (card hidden, clock centered).
     property real idleT: lock.idle ? 1 : 0
 
-    Behavior on idleT { NumberAnimation { duration: 700; easing.type: Easing.InOutCubic } }
+    Behavior on idleT {
+        NumberAnimation {
+            duration: 700
+            easing.type: Easing.InOutCubic
+        }
+    }
 
     function stage(t, from, to) {
         return Math.max(0, Math.min(1, (t - from) / (to - from)));
@@ -74,7 +79,14 @@ Item {
         function onLockSerialChanged() {
             root.outro = 0;
             introAnim.restart();
+            root.forceActiveFocus();
         }
+    }
+
+    readonly property bool windowActive: Window.active
+    onWindowActiveChanged: {
+        if (windowActive)
+            forceActiveFocus();
     }
 
     Component.onCompleted: {
@@ -178,9 +190,18 @@ Item {
             anchors.fill: parent
             opacity: root.backdrop
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.15) }
-                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.3) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.6) }
+                GradientStop {
+                    position: 0.0
+                    color: Qt.rgba(0, 0, 0, 0.15)
+                }
+                GradientStop {
+                    position: 0.5
+                    color: Qt.rgba(0, 0, 0, 0.3)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Qt.rgba(0, 0, 0, 0.6)
+                }
             }
         }
     }
@@ -213,7 +234,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
             opacity: root.pillIn
-            transform: Translate { x: -12 * (1 - root.pillIn) }
+            transform: Translate {
+                x: -12 * (1 - root.pillIn)
+            }
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -245,7 +268,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
             opacity: root.pillIn
-            transform: Translate { x: 12 * (1 - root.pillIn) }
+            transform: Translate {
+                x: 12 * (1 - root.pillIn)
+            }
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -364,7 +389,12 @@ Item {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
 
-                    Behavior on sweep { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+                    Behavior on sweep {
+                        NumberAnimation {
+                            duration: 420
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
                     RotationAnimation on rotation {
                         running: root.lock.checking
@@ -398,13 +428,25 @@ Item {
                     radius: 32
                     scale: root.lock.unlocking ? 1.08 : 1
 
-                    Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 400
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 2.5
+                        }
+                    }
 
                     Rectangle {
                         anchors.fill: parent
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: Theme.accent }
-                            GradientStop { position: 1.0; color: Qt.darker(Theme.accent, 1.6) }
+                            GradientStop {
+                                position: 0.0
+                                color: Theme.accent
+                            }
+                            GradientStop {
+                                position: 1.0
+                                color: Qt.darker(Theme.accent, 1.6)
+                            }
                         }
                     }
 
@@ -475,8 +517,16 @@ Item {
                     font.pixelSize: 11
                     opacity: value !== "" ? 1 : 0
 
-                    Behavior on opacity { NumberAnimation { duration: 180 } }
-                    Behavior on color { ColorAnimation { duration: 180 } }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 180
+                        }
+                    }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 180
+                        }
+                    }
                 }
             }
         }
@@ -493,8 +543,14 @@ Item {
         anchors.bottomMargin: 36 - 20 * (1 - root.bottomIn)
         opacity: root.bottomIn * (1 - 0.6 * root.idleT)
         hints: [
-            { keys: "↵", label: "unlock" },
-            { keys: "esc", label: "clear" }
+            {
+                keys: "↵",
+                label: "unlock"
+            },
+            {
+                keys: "esc",
+                label: "clear"
+            }
         ]
     }
 

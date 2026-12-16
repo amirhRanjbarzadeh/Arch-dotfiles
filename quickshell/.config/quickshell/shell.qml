@@ -305,7 +305,8 @@ PanelWindow {
         target: brightnessService
 
         function onRawChanged() {
-            bar.showOsd("brightness");
+            if (!brightnessService.quiet)
+                bar.showOsd("brightness");
         }
     }
 
