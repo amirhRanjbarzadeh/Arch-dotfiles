@@ -168,6 +168,9 @@ Item {
                         target: networkRow.network
                         function onConnectionFailed(reason) {
                             root.setFailure(networkRow.network.name, root.failureText(reason));
+                            // Saved password missing or rejected: ask for a new one.
+                            if (reason === ConnectionFailReason.NoSecrets && networkRow.secured)
+                                root.passwordRequested(networkRow.network);
                         }
                     }
 
@@ -176,6 +179,8 @@ Item {
                         anchors.leftMargin: 6
                         anchors.rightMargin: 6
                         spacing: 6
+                        // Above rowMouse so the forget button gets its own clicks.
+                        z: 1
 
                         Item {
                             implicitWidth: 16
@@ -229,6 +234,23 @@ Item {
                             text: Icons.lock
                             color: Theme.muted
                             font.pixelSize: 10
+                        }
+
+                        // Delete the saved connection profile.
+                        IconButton {
+                            visible: networkRow.network.known
+                            enabled: !networkRow.network.stateChanging
+                            opacity: enabled ? 1 : 0.4
+                            implicitWidth: 22
+                            implicitHeight: 20
+                            icon: Icons.trash
+                            iconColor: Theme.error
+                            iconSize: 12
+                            tooltip: "Forget"
+                            onClicked: {
+                                root.setFailure(networkRow.network.name, "");
+                                networkRow.network.forget();
+                            }
                         }
 
                         Text {

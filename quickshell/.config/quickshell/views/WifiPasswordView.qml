@@ -1,4 +1,3 @@
-import Quickshell
 import Quickshell.Networking
 import QtQuick
 import QtQuick.Controls
@@ -6,9 +5,9 @@ import QtQuick.Layouts
 import "../components"
 import "../styles"
 
-// Password prompt for a secured network. Visible while `selectedWifiNetwork`
-// is set; emits cancelRequested whenever it closes so the owner can clear it.
-PopupWindow {
+// Password prompt for a secured network, shown in the island in place of the
+// Wi-Fi list while `selectedWifiNetwork` is set. Emits cancelRequested to go back.
+Item {
     id: root
 
     property var selectedWifiNetwork: null
@@ -16,11 +15,8 @@ PopupWindow {
     property bool connecting: false
     signal cancelRequested
 
-    color: "transparent"
     implicitWidth: 270
     implicitHeight: content.implicitHeight + 2 * Theme.popupPadding
-    visible: selectedWifiNetwork !== null
-    grabFocus: true
 
     function submit() {
         if (!selectedWifiNetwork || passwordField.text.length === 0 || connecting)
@@ -30,15 +26,16 @@ PopupWindow {
         selectedWifiNetwork.connectWithPsk(passwordField.text);
     }
 
-    onVisibleChanged: {
+    function reset() {
         passwordField.text = "";
         passwordError = "";
         connecting = false;
         if (visible)
             passwordField.forceActiveFocus();
-        else
-            cancelRequested();
     }
+
+    onVisibleChanged: reset()
+    onSelectedWifiNetworkChanged: reset()
 
     Connections {
         target: root.selectedWifiNetwork
@@ -54,7 +51,6 @@ PopupWindow {
 
     Card {
         anchors.fill: parent
-        shadowEnabled: false
 
         ColumnLayout {
             id: content

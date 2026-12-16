@@ -43,7 +43,7 @@ PanelWindow {
     readonly property Item activeView: {
         switch (activePanel) {
         case "wifi":
-            return wifiView;
+            return selectedWifiNetwork ? wifiPasswordView : wifiView;
         case "bluetooth":
             return bluetoothView;
         case "volume":
@@ -366,7 +366,7 @@ PanelWindow {
         // Not for the volume OSD or notifications: they pop up on their own, and
         // an active grab would swallow your next click elsewhere.
         active: (bar.interactivePanelOpen || bar.trayVisible) && !systemTrayView.nativeMenuOpen
-        windows: [bar, wifiPasswordView]
+        windows: [bar]
         onCleared: {
             if (!systemTrayView.nativeMenuOpen)
                 bar.closeAll();
@@ -670,10 +670,18 @@ PanelWindow {
         WifiView {
             id: wifiView
             anchors.fill: island
-            visible: bar.activePanel === "wifi"
+            visible: bar.activeView === wifiView
             wifiDevice: networkService.wifiDevice
             activeWifiNetwork: networkService.activeWifiNetwork
             onPasswordRequested: network => bar.selectedWifiNetwork = network
+        }
+
+        WifiPasswordView {
+            id: wifiPasswordView
+            anchors.fill: island
+            visible: bar.activeView === wifiPasswordView
+            selectedWifiNetwork: bar.selectedWifiNetwork
+            onCancelRequested: bar.selectedWifiNetwork = null
         }
 
         BluetoothView {
@@ -759,16 +767,5 @@ PanelWindow {
                 screenService.toggleRecording();
             }
         }
-    }
-
-    WifiPasswordView {
-        id: wifiPasswordView
-
-        anchor.window: bar
-        anchor.rect.x: (bar.width - width) / 2
-        anchor.rect.y: island.y + island.height + 10
-
-        selectedWifiNetwork: bar.selectedWifiNetwork
-        onCancelRequested: bar.selectedWifiNetwork = null
     }
 }

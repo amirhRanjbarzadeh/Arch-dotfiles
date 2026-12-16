@@ -170,6 +170,18 @@ Item {
                                     deviceRow.device.pair();
                             }
                         }
+
+                        // Unpair and remove the device from BlueZ.
+                        IconButton {
+                            visible: deviceRow.device.paired || deviceRow.device.trusted
+                            enabled: !deviceRow.busy
+                            opacity: enabled ? 1 : 0.4
+                            icon: Icons.trash
+                            iconColor: Theme.error
+                            iconSize: 14
+                            tooltip: "Forget"
+                            onClicked: deviceRow.device.forget()
+                        }
                     }
                 }
 
