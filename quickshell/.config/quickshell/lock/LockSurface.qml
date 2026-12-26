@@ -123,8 +123,9 @@ Item {
         event.accepted = true;
     }
 
+    // Caps Lock, or a layout switch (Alt+Shift, which can arrive as a group key).
     Keys.onReleased: event => {
-        if (event.key === Qt.Key_CapsLock)
+        if ([Qt.Key_CapsLock, Qt.Key_Shift, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Mode_switch, Qt.Key_unknown].includes(event.key))
             lock.refreshCapsLock();
     }
 
@@ -291,6 +292,16 @@ Item {
                     font.pixelSize: 11
                     font.bold: true
                 }
+            }
+
+            // Active keyboard layout (switch with Alt+Shift).
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.lock.keyboardLayout !== ""
+                text: root.lock.keyboardLayout
+                color: Theme.text
+                font.pixelSize: 11
+                font.bold: true
             }
 
             Text {

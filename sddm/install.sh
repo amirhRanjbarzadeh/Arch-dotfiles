@@ -53,9 +53,9 @@ if [ "${1:-}" = "--test" ]; then
     exit
 fi
 
-if ! command -v xrandr >/dev/null; then
-    echo "Installing xrandr (Xsetup uses it to run the login screen at 60 Hz)…"
-    sudo pacman -S --needed --noconfirm xorg-xrandr
+if ! command -v xrandr >/dev/null || ! command -v setxkbmap >/dev/null; then
+    echo "Installing xrandr and setxkbmap (Xsetup sets the refresh rate and keyboard layouts)…"
+    sudo pacman -S --needed --noconfirm xorg-xrandr xorg-setxkbmap
 fi
 
 chmod -R u=rwX,go=rX "$build"

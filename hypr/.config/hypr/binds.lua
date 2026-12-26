@@ -48,6 +48,11 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd([[f=~/Pictures/Screenshots/$(
 -- Mirror the laptop panel onto the external monitor, or extend (also in the bar's controls panel)
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs ipc call bar mirror"))
 
+-- Laptop panel refresh rate: toggle 60/144 Hz (works blind and on the lock screen)
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-refresh.sh"),     { locked = true })
+-- Force back to 60 Hz, in case the toggle state is unclear
+hl.bind(mainMod .. " + CTRL + SHIFT + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-refresh.sh eDP-1 60"), { locked = true })
+
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do

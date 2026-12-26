@@ -39,7 +39,7 @@ packages=(
     # Neovim (LazyVim): search, git UI, treesitter parsers, and npm for Mason's language servers
     neovim ripgrep fd lazygit tree-sitter-cli gcc unzip curl nodejs npm
     # Login screen (only used with --sddm)
-    sddm xorg-xrandr
+    sddm xorg-xrandr xorg-setxkbmap
     # Apps the keybinds open (hypr/programs.lua)
     firefox dolphin
     # Apps follow the wallpaper theme: Qt6 (Dolphin) and Qt5 (VLC) through qt6ct/qt5ct

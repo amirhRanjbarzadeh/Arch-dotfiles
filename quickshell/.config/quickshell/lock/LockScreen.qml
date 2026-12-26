@@ -32,6 +32,8 @@ Scope {
     // Bumped on every failed attempt; surfaces shake on change.
     property int failCount: 0
     property bool capsLock: false
+    // Active layout of the main keyboard, e.g. "US"; empty with a single layout.
+    property string keyboardLayout: ""
     // No input for a while: only the clock stays, the card fades away.
     property bool idle: false
 
@@ -206,7 +208,7 @@ Scope {
         command: ["rm", "-rf", root.snapshotDir]
     }
 
-    // Caps Lock state of the main keyboard (Qt doesn't expose it).
+    // Caps Lock state and active layout of the main keyboard (Qt doesn't expose them).
     Process {
         id: capsProcess
         command: ["hyprctl", "devices", "-j"]
@@ -216,8 +218,11 @@ Scope {
                     const keyboards = JSON.parse(text).keyboards ?? [];
                     const main = keyboards.find(k => k.main) ?? keyboards[0];
                     root.capsLock = main?.capsLock ?? false;
+                    const layouts = (main?.layout ?? "").split(",").filter(l => l !== "");
+                    root.keyboardLayout = layouts.length > 1 ? (layouts[main.active_layout_index] ?? "").toUpperCase() : "";
                 } catch (e) {
                     root.capsLock = false;
+                    root.keyboardLayout = "";
                 }
             }
         }

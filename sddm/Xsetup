@@ -5,3 +5,7 @@
 for output in $(xrandr --query | awk '/^eDP[-0-9]* connected/ { print $1 }'); do
     xrandr --output "$output" --mode 1920x1080 --rate 60
 done
+
+# Same keyboard layouts and Alt+Shift switch as Hyprland (hypr/input.lua), so the
+# login screen's layout pill can switch to Persian too.
+setxkbmap -layout us,ir -variant ,winkeys -option grp:alt_shift_toggle
