@@ -71,7 +71,7 @@ hl.window_rule({
 
 hl.window_rule({
     name  = "firefox-pip",
-    match = { class = "^firefox_firefox$", title = "Picture-in-Picture" },
+    match = { class = "^firefox$", title = "Picture-in-Picture" },
     float = true,
     pin   = true,
     size  = "480 270",
@@ -101,3 +101,25 @@ hl.window_rule({
 
     float = true,
 })
+
+-- Float site popups (logins, payments, ...) in Firefox instead of tiling them.
+-- Firefox gives popups the same class and title as normal windows, so treat any
+-- window opened while the same Firefox is already running as a popup.
+-- SUPER + V tiles one that was a normal new window.
+hl.on("window.open", function (w)
+    if w.class ~= "firefox" or w.title ~= "Mozilla Firefox" or w.floating then return end
+
+    for _, other in ipairs(hl.get_windows({ class = "firefox" })) do
+        if other.pid == w.pid and other.address ~= w.address then
+            hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+            -- Firefox resizes the popup itself just after opening, so size it after that.
+            local selector = "address:" .. w.address
+            hl.timer(function ()
+                if not hl.get_window(selector) then return end
+                hl.dispatch(hl.dsp.window.resize({ x = 800, y = 700, window = selector }))
+                hl.dispatch(hl.dsp.window.center({ window = selector }))
+            end, { timeout = 200, type = "oneshot" })
+            return
+        end
+    end
+end)

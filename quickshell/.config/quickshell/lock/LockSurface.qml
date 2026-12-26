@@ -83,6 +83,14 @@ Item {
         }
     }
 
+    // Suspending removes the keyboard, which deactivates the window and drops focus.
+    // On wake the compositor hands the keyboard back, but Qt doesn't reactivate the
+    // window, so keys went nowhere until a click. Always take focus back.
+    onActiveFocusChanged: {
+        if (!activeFocus)
+            Qt.callLater(root.forceActiveFocus);
+    }
+
     readonly property bool windowActive: Window.active
     onWindowActiveChanged: {
         if (windowActive)
