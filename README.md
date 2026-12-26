@@ -38,7 +38,7 @@ Everything opens in the island at the top of the screen:
 
 - **Status:** workspaces, clock (click for a calendar), Wi-Fi, Bluetooth, volume (scroll to change), battery, a red recording timer while recording (click to stop), and a coffee cup while caffeine is on (click to turn off). Scroll down on the bar for the system tray.
 - **Panels:** Wi-Fi, Bluetooth, controls (volume, brightness, night light, caffeine, display mirroring, screen recording), notification history, media player, app launcher, clipboard history, wallpaper picker, power menu.
-- **Popups:** notifications, plus volume/brightness/now-playing popups when you press the media keys.
+- **Popups:** notifications, Bluetooth pairing codes and connection requests, plus volume/brightness/now-playing popups when you press the media keys.
 
 Scripts and keybinds drive it through IPC: `qs ipc show` lists the commands, for example
 `qs ipc call bar toggle wifi`.

@@ -22,6 +22,7 @@ PanelWindow {
 
     // Which island panel is open:
     //   "wifi", "bluetooth", "controls"  interactive panels you open by clicking
+    //   "pairing"                        Bluetooth pairing question (opens by itself)
     //   "volume", "brightness"           key-press popups (one slider, auto-close)
     //   "notification"                   incoming notification card
     //   "notifications"                  notification history
@@ -38,6 +39,7 @@ PanelWindow {
     // Scroll down on the bar for the tray, scroll up to come back.
     property bool trayVisible: false
     property var selectedWifiNetwork: null
+    property bool pairingFromPanel: false
 
     readonly property bool islandExpanded: activePanel !== ""
     readonly property Item activeView: {
@@ -46,6 +48,8 @@ PanelWindow {
             return selectedWifiNetwork ? wifiPasswordView : wifiView;
         case "bluetooth":
             return bluetoothView;
+        case "pairing":
+            return pairingView;
         case "volume":
         case "brightness":
         case "controls":
@@ -72,7 +76,7 @@ PanelWindow {
         }
     }
     // Panels you work in: they take clicks-outside-to-close and keyboard focus.
-    readonly property bool interactivePanelOpen: ["wifi", "bluetooth", "controls", "notifications", "power", "launcher", "clipboard", "media", "calendar", "wallpaper"].includes(activePanel)
+    readonly property bool interactivePanelOpen: ["wifi", "bluetooth", "pairing", "controls", "notifications", "power", "launcher", "clipboard", "media", "calendar", "wallpaper"].includes(activePanel)
 
     // The power menu moves the island to the middle of the screen over a dimmed backdrop.
     readonly property bool powerOpen: activePanel === "power"
@@ -115,6 +119,9 @@ PanelWindow {
             notificationService.markSeen();
         if (activePanel !== "wifi")
             selectedWifiNetwork = null;
+        // Closing the pairing question declines it (does nothing once answered).
+        if (activePanel !== "pairing")
+            bluetoothService.answerPairing(false);
         // Island freed up: show any notification that was waiting.
         if (activePanel === "")
             Qt.callLater(showNotification);
@@ -142,6 +149,20 @@ PanelWindow {
 
     BluetoothService {
         id: bluetoothService
+
+        // Show pairing questions as they come in; afterwards go back to the
+        // Bluetooth panel if that's where pairing started.
+        onPairingRequestChanged: {
+            if (pairingRequest) {
+                if (bar.activePanel !== "pairing")
+                    bar.pairingFromPanel = bar.activePanel === "bluetooth";
+                if (bar.hidden)
+                    bar.setHidden(false);
+                bar.activePanel = "pairing";
+            } else if (bar.activePanel === "pairing") {
+                bar.activePanel = bar.pairingFromPanel ? "bluetooth" : "";
+            }
+        }
     }
 
     NotificationService {
@@ -689,6 +710,14 @@ PanelWindow {
             anchors.fill: island
             visible: bar.activePanel === "bluetooth"
             adapter: bluetoothService.adapter
+        }
+
+        PairingView {
+            id: pairingView
+            anchors.fill: island
+            visible: bar.activePanel === "pairing"
+            request: bluetoothService.pairingRequest
+            onAnswered: (accept, value) => bluetoothService.answerPairing(accept, value)
         }
 
         NotificationView {

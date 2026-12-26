@@ -30,8 +30,8 @@ packages=(
     hyprland hyprpaper hypridle hyprlock hyprsunset hyprpicker hyprpolkitagent hyprshutdown
     xdg-desktop-portal-hyprland
     # The bar (quickshell) and what its services talk to
-    quickshell pipewire pipewire-pulse wireplumber networkmanager bluez bluez-utils upower
-    brightnessctl libnotify ffmpeg jq python
+    quickshell pipewire pipewire-pulse wireplumber rtkit networkmanager bluez bluez-utils upower
+    brightnessctl libnotify ffmpeg jq python python-dbus python-gobject
     # Clipboard, screenshots, recording
     wl-clipboard cliphist grim slurp swappy wf-recorder
     # Terminal and shell
@@ -42,6 +42,8 @@ packages=(
     sddm xorg-xrandr xorg-setxkbmap
     # Apps the keybinds open (hypr/programs.lua)
     firefox dolphin
+    # Images and archives opened from Dolphin
+    gwenview ark xdg-utils
     # Apps follow the wallpaper theme: Qt6 (Dolphin) and Qt5 (VLC) through qt6ct/qt5ct
     # with the Breeze style, GTK through adw-gtk3
     qt6ct qt5ct breeze breeze5 breeze-icons adw-gtk-theme
@@ -129,6 +131,11 @@ gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark || true
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
 gsettings set org.gnome.desktop.interface cursor-theme breeze_cursors || true
 gsettings set org.gnome.desktop.interface cursor-size 24 || true
+
+# Default apps: without these, folders open in kitty and images in Firefox.
+xdg-mime default org.kde.dolphin.desktop inode/directory
+xdg-mime default org.kde.gwenview.desktop image/{png,jpeg,gif,webp,avif,heif,jxl,bmp,tiff,svg+xml}
+xdg-mime default org.kde.ark.desktop application/{zip,x-tar,gzip,x-compressed-tar,x-xz-compressed-tar,x-zstd-compressed-tar,x-7z-compressed,vnd.rar}
 
 # ==========================================
 # LOGIN SCREEN (optional)

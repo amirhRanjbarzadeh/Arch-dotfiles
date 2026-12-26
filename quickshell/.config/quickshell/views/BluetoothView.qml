@@ -19,6 +19,17 @@ Item {
         return devices.sort((a, b) => rank(a) - rank(b) || (a.name || a.address).localeCompare(b.name || b.address));
     }
 
+    // Nearby phones, watches and the like broadcast without a name, and BlueZ then
+    // uses the address (with dashes) as the name. Hidden unless asked for; devices
+    // you already use always show.
+    property bool showUnnamed: false
+    readonly property var namedDevices: sortedDevices.filter(d => d.paired || d.trusted || d.connected || d.pairing || !isUnnamed(d))
+    readonly property int unnamedCount: sortedDevices.length - namedDevices.length
+
+    function isUnnamed(device) {
+        return !device.name || device.name.replace(/-/g, ":").toUpperCase() === device.address.toUpperCase();
+    }
+
     // Only stop discovery we started ourselves.
     property bool startedDiscovery: false
 
@@ -26,6 +37,8 @@ Item {
     implicitHeight: 220
 
     onVisibleChanged: {
+        if (!visible)
+            showUnnamed = false;
         if (!visible && startedDiscovery && adapter) {
             adapter.discovering = false;
             startedDiscovery = false;
@@ -96,7 +109,7 @@ Item {
                 clip: true
                 spacing: 6
                 boundsBehavior: Flickable.StopAtBounds
-                model: root.powered ? root.sortedDevices : []
+                model: !root.powered ? [] : root.showUnnamed ? root.sortedDevices : root.namedDevices
 
                 delegate: Rectangle {
                     id: deviceRow
@@ -197,6 +210,24 @@ Item {
                     }
                     color: Theme.muted
                     font.pixelSize: 11
+                }
+            }
+
+            // Reveals the unnamed devices.
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                visible: root.powered && root.unnamedCount > 0
+                text: (root.showUnnamed ? "Hide " : "Show ") + root.unnamedCount + " unnamed"
+                color: unnamedArea.containsMouse ? Theme.text : Theme.muted
+                font.pixelSize: 10
+
+                MouseArea {
+                    id: unnamedArea
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.showUnnamed = !root.showUnnamed
                 }
             }
         }
