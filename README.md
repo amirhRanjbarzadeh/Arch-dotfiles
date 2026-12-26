@@ -33,6 +33,7 @@ Afterwards, put images in `~/Pictures/Wallpapers` and press <kbd>Super</kbd>+<kb
 | `zsh/` | `~/.zshrc`, `~/.p10k.zsh` | oh-my-zsh + powerlevel10k, fzf, zoxide, eza |
 | `qt/` | `~/.config/qt5ct`, `qt6ct` | Qt apps (Dolphin, VLC): Breeze style, breeze-dark icons, wallpaper colors |
 | `gtk/` | `~/.config/gtk-3.0`, `gtk-4.0` | GTK apps (pavucontrol, Firefox's UI): adw-gtk3 dark, wallpaper colors |
+| `fontconfig/` | `~/.config/fontconfig` | Noto Sans, with Noto Sans Arabic for Persian |
 | `nvim/` | `~/.config/nvim` | [LazyVim](https://lazyvim.org), Catppuccin, QML support for the Quickshell config |
 | `sddm/` | *not stowed* | Login theme; `sddm/install.sh` builds and installs it system-wide |
 | `snapshots/` | *not stowed* | `snapshots/install.sh` sets up snapper, snap-pac and the `/boot` copy |
