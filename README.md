@@ -21,6 +21,9 @@ official repos only, except `--apps`, which uses yay for a few AUR packages (inc
 which <kbd>Super</kbd>+<kbd>C</kbd> opens). If a real config file is in the way, it stops before linking anything and lists the
 files to move. `--skip-packages` skips pacman.
 
+`./check.sh` tests that everything is installed, linked, running and set up, and says how to fix
+what isn't. It changes nothing; `-q` shows only problems.
+
 Afterwards, put images in `~/Pictures/Wallpapers` and press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>.
 
 ## What's in it
@@ -82,6 +85,7 @@ locks even if the shell has crashed.
 | `Super` `V` / `F` / `Shift` `F` | Float / fullscreen / maximize |
 | `Super` `J`, `Super` `Shift` `P` | Toggle split, pseudo-tile |
 | `Super` `←↑→↓` (+`Shift`) | Focus (move) window |
+| `Super` `Alt` `←↑→↓` | Resize window |
 | `Super` `1`–`0` (+`Shift`) | Go to (move window to) workspace |
 | `Super` `Ctrl` `←→` (+`Shift`) | Previous/next workspace (move window there) |
 | `Super` `S`, `Super` `Alt` `S` | Scratchpad: show, move window to |
