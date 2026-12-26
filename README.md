@@ -11,10 +11,13 @@ git clone <this repo> ~/src/dotfiles
 cd ~/src/dotfiles
 ./install.sh            # packages, oh-my-zsh, folders, services, then stow
 ./install.sh --sddm     # same, plus the login screen
+./install.sh --apps     # same, plus my everyday apps, tlp and ufw
+./install.sh --snapshots  # same, plus snapshots around every update (btrfs only)
 ```
 
-`install.sh` is safe to re-run. It installs from the official repos only (no AUR helper
-needed). If a real config file is in the way, it stops before linking anything and lists the
+`install.sh` is safe to re-run. The options combine. It installs from the
+official repos only, except `--apps`, which uses yay for a few AUR packages (including VS Code,
+which <kbd>Super</kbd>+<kbd>C</kbd> opens). If a real config file is in the way, it stops before linking anything and lists the
 files to move. `--skip-packages` skips pacman.
 
 Afterwards, put images in `~/Pictures/Wallpapers` and press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>.
@@ -31,6 +34,7 @@ Afterwards, put images in `~/Pictures/Wallpapers` and press <kbd>Super</kbd>+<kb
 | `gtk/` | `~/.config/gtk-3.0`, `gtk-4.0` | GTK apps (pavucontrol, Firefox's UI): adw-gtk3 dark, wallpaper colors |
 | `nvim/` | `~/.config/nvim` | [LazyVim](https://lazyvim.org), Catppuccin, QML support for the Quickshell config |
 | `sddm/` | *not stowed* | Login theme; `sddm/install.sh` builds and installs it system-wide |
+| `snapshots/` | *not stowed* | `snapshots/install.sh` sets up snapper, snap-pac and the `/boot` copy |
 
 ### The bar
 
@@ -93,6 +97,36 @@ locks even if the shell has crashed.
 | `Super` `Shift` `I` | Caffeine: keep the screen on (no dim, lock or idle suspend) |
 | `Super` `Shift` `C` | Color picker (hex to clipboard) |
 | `Super` `P` | Mirror/extend the external monitor |
+| `Super` `Shift` `H` | Laptop panel: switch between 60 and 144 Hz |
+| `Super` `Ctrl` `Shift` `H` | Laptop panel: back to 60 Hz |
+
+## Snapshots
+
+With `--snapshots`, every pacman transaction gets a snapshot before and after it; the newest 20
+are kept. They cover the system, not `/home`: they undo updates, they don't back up your files.
+
+`sudo snapper list` shows them, and `sudo snapper status 41..42` shows what an update changed.
+
+To go back, boot an Arch USB stick. On my laptop `/` is `nvme0n1p3` and `/boot` is `nvme0n1p2`;
+check yours with `lsblk -f`.
+
+```sh
+mount -o subvolid=5 /dev/nvme0n1p3 /mnt
+grep -E '<(date|description)>' /mnt/@/.snapshots/*/info.xml   # find the number
+n=41
+
+mv /mnt/@ /mnt/@broken
+btrfs subvolume snapshot /mnt/@broken/.snapshots/$n/snapshot /mnt/@
+rmdir /mnt/@/.snapshots && mv /mnt/@broken/.snapshots /mnt/@/
+
+# The kernel that matches the snapshot
+mount /dev/nvme0n1p2 /mnt/@/boot
+rsync -rt --delete /mnt/@/.bootbackup/ /mnt/@/boot/
+umount -R /mnt && reboot
+```
+
+The old system stays in `@broken` until you delete it. Restoring only the snapshot and not
+`/boot` can leave a kernel without its modules, so don't skip the last part.
 
 ## Machine-specific bits
 
@@ -102,3 +136,6 @@ A few settings are specific to my laptop. Change them on a different machine:
 - `hypr/hypridle.conf`: dims an `asus::kbd_backlight`.
 - `hypr/autostart.lua`: starts v2rayN from `~/Applications`.
 - `sddm/Xsetup`: forces the login screen to 60 Hz because the panel flickers at 144 Hz.
+
+Set up by hand, not by `install.sh`: the NVIDIA driver, VPN connections, my own ufw rules, v2rayN,
+and `HandlePowerKey=suspend` in `/etc/systemd/logind.conf`.

@@ -5,16 +5,22 @@
 #   ./install.sh                  packages, zsh extras, folders, services, stow
 #   ./install.sh --skip-packages  everything but pacman
 #   ./install.sh --sddm           also install the "island" login screen (sddm/install.sh)
+#   ./install.sh --apps           also install my everyday apps (some from the AUR), tlp and ufw
+#   ./install.sh --snapshots      also snapshot the system around updates (snapshots/install.sh)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 skip_packages=false
 with_sddm=false
+with_apps=false
+with_snapshots=false
 for arg in "$@"; do
     case $arg in
         --skip-packages) skip_packages=true ;;
         --sddm) with_sddm=true ;;
-        -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+        --apps) with_apps=true ;;
+        --snapshots) with_snapshots=true ;;
+        -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
         *) echo "unknown option: $arg (see --help)" >&2; exit 1 ;;
     esac
 done
@@ -22,13 +28,13 @@ done
 step() { printf '\n\033[1;35m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 
 # ==========================================
-# PACKAGES (all from the official repos)
+# PACKAGES (all from the official repos; only --apps uses the AUR)
 # ==========================================
 
 packages=(
     # Hyprland and its helpers
     hyprland hyprpaper hypridle hyprlock hyprsunset hyprpicker hyprpolkitagent hyprshutdown
-    xdg-desktop-portal-hyprland
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk qt5-wayland qt6-wayland gnome-keyring
     # The bar (quickshell) and what its services talk to
     quickshell pipewire pipewire-pulse wireplumber rtkit networkmanager bluez bluez-utils upower
     brightnessctl libnotify ffmpeg jq python python-dbus python-gobject
@@ -51,9 +57,36 @@ packages=(
     git stow
 )
 
+# --apps: not needed by the desktop itself.
+apps=(
+    nextcloud-client telegram-desktop obsidian libreoffice-fresh obs-studio qbittorrent
+    spotify-launcher vlc vlc-plugins-all pavucontrol remmina freerdp btop fastfetch
+    # VPN connections and the tray applet
+    network-manager-applet networkmanager-l2tp strongswan
+    noto-fonts-emoji flatpak
+    # Battery life, firewall, package cache cleanup
+    tlp ufw pacman-contrib
+)
+# visual-studio-code-bin is what SUPER+C opens.
+aur_apps=(visual-studio-code-bin claude-code claude-desktop miniconda3 ttf-ms-fonts)
+flatpak_apps=(com.bilingify.readest)
+
 if ! $skip_packages; then
     step "Installing packages"
     sudo pacman -S --needed "${packages[@]}"
+fi
+
+if $with_apps && ! $skip_packages; then
+    step "Installing apps"
+    sudo pacman -S --needed base-devel "${apps[@]}"
+    if ! command -v yay >/dev/null; then
+        # yay's own cache folder, so it finds the build again for updates.
+        yay_dir=$HOME/.cache/yay/yay-bin
+        [ -d "$yay_dir" ] || git clone https://aur.archlinux.org/yay-bin.git "$yay_dir"
+        (cd "$yay_dir" && makepkg -si)
+    fi
+    yay -S --needed "${aur_apps[@]}"
+    flatpak install -y --or-update flathub "${flatpak_apps[@]}"
 fi
 
 # ==========================================
@@ -101,13 +134,20 @@ mkdir -pv "$HOME/Pictures/Wallpapers" "$HOME/Pictures/Screenshots" "$HOME/Videos
 # ==========================================
 
 step "Enabling services"
-for unit in NetworkManager bluetooth; do
+units=(NetworkManager bluetooth)
+if $with_apps; then units+=(tlp paccache.timer); fi
+for unit in "${units[@]}"; do
     if systemctl is-enabled --quiet "$unit" 2>/dev/null; then
         echo "  $unit already enabled"
     else
         sudo systemctl enable --now "$unit"
     fi
 done
+# Blocks incoming connections by default; rules of your own aren't in this repo.
+if $with_apps && ! systemctl is-enabled --quiet ufw 2>/dev/null; then
+    sudo systemctl enable --now ufw
+    sudo ufw --force enable
+fi
 
 # ==========================================
 # STOW: link each package's files into $HOME
@@ -154,6 +194,15 @@ if $with_sddm; then
     fi
 fi
 
+# ==========================================
+# SNAPSHOTS (optional)
+# ==========================================
+
+if $with_snapshots; then
+    step "Setting up snapshots"
+    "$here/snapshots/install.sh"
+fi
+
 step "Done"
 cat <<EOF
 Next:
@@ -161,3 +210,6 @@ Next:
     (it themes the bar, borders, terminal and login screen).
   - Log out and start Hyprland$($with_sddm || echo ", or re-run with --sddm for the login screen").
 EOF
+if [ ! -x "$HOME/Applications/v2rayN/v2rayN" ]; then
+    echo "  - v2rayN isn't in ~/Applications/v2rayN: unpack its release there, or drop it from hypr/autostart.lua."
+fi
