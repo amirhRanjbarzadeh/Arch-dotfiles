@@ -13,6 +13,7 @@ cd ~/src/dotfiles
 ./install.sh --sddm     # same, plus the login screen
 ./install.sh --apps     # same, plus my everyday apps, tlp and ufw
 ./install.sh --snapshots  # same, plus snapshots around every update (btrfs only)
+./install.sh --laptop   # same, plus an 80% charge limit and NVIDIA power saving
 ```
 
 `install.sh` is safe to re-run. The options combine. It installs from the
@@ -35,6 +36,7 @@ Afterwards, put images in `~/Pictures/Wallpapers` and press <kbd>Super</kbd>+<kb
 | `nvim/` | `~/.config/nvim` | [LazyVim](https://lazyvim.org), Catppuccin, QML support for the Quickshell config |
 | `sddm/` | *not stowed* | Login theme; `sddm/install.sh` builds and installs it system-wide |
 | `snapshots/` | *not stowed* | `snapshots/install.sh` sets up snapper, snap-pac and the `/boot` copy |
+| `laptop/` | *not stowed* | `laptop/install.sh` sets the charge limit and lets the NVIDIA GPU sleep, through TLP |
 
 ### The bar
 

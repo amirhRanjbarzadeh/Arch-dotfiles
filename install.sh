@@ -7,6 +7,7 @@
 #   ./install.sh --sddm           also install the "island" login screen (sddm/install.sh)
 #   ./install.sh --apps           also install my everyday apps (some from the AUR), tlp and ufw
 #   ./install.sh --snapshots      also snapshot the system around updates (snapshots/install.sh)
+#   ./install.sh --laptop         also limit charging to 80% and let the NVIDIA GPU sleep (laptop/install.sh)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -14,13 +15,15 @@ skip_packages=false
 with_sddm=false
 with_apps=false
 with_snapshots=false
+with_laptop=false
 for arg in "$@"; do
     case $arg in
         --skip-packages) skip_packages=true ;;
         --sddm) with_sddm=true ;;
         --apps) with_apps=true ;;
         --snapshots) with_snapshots=true ;;
-        -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+        --laptop) with_laptop=true ;;
+        -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
         *) echo "unknown option: $arg (see --help)" >&2; exit 1 ;;
     esac
 done
@@ -201,6 +204,15 @@ fi
 if $with_snapshots; then
     step "Setting up snapshots"
     "$here/snapshots/install.sh"
+fi
+
+# ==========================================
+# LAPTOP BATTERY (optional)
+# ==========================================
+
+if $with_laptop; then
+    step "Setting up battery saving"
+    "$here/laptop/install.sh"
 fi
 
 step "Done"
